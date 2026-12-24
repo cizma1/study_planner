@@ -18,7 +18,9 @@ Never run git push or gh pr create. The user does all pushing and PRs.
 
 ## Current state
 
-The repository holds only specs so far; there is no application code. The sections below describe the agreed design, not existing files. Update this file as phases land.
+The phase 1 skeleton exists: a health endpoint, a page that shows it, and CI. There are no tables, migrations or login yet. The sections below also describe parts that later phases will add. Update this file as phases land.
+
+Each feature has its own spec in `specs/YYYY-MM-DD-feature-name/`: `requirements.md`, `plan.md` and `validation.md`.
 
 ## Working through the roadmap
 
@@ -30,7 +32,20 @@ The repository holds only specs so far; there is no application code. The sectio
 
 ## Commands
 
-None exist yet. When phase 1 adds the backend and frontend, record here the verified commands to run each app, run all tests, run a single test and build the frontend. Add migration and seed commands in phase 2.
+Setup is in `README.md`. Run backend commands from `backend/` and frontend commands from `frontend/`.
+
+```sh
+# backend/
+.venv/bin/uvicorn app.main:app --reload             # run on port 8000
+.venv/bin/pytest                                    # all tests
+.venv/bin/pytest tests/test_health.py::test_health_ok   # one test
+
+# frontend/
+npm run dev                                         # run on port 5173
+npm run build                                       # production build
+```
+
+There is no linter and there are no frontend tests, by choice. Add migration and seed commands here in phase 2.
 
 ## Architecture
 
