@@ -12,9 +12,9 @@ Ten phases, done in order. Each is split into small steps, and the app keeps wor
 ## Phase 1: Constitution and skeleton
 
 - [x] Commit `specs/` and the agent rules in `CLAUDE.md`
-- [ ] FastAPI app connected to PostgreSQL, with a tested `/api/health` endpoint
-- [ ] React app that shows the backend's health through `services/api.js`
-- [ ] `.env.example` files, `.gitignore` and README setup steps
+- [x] FastAPI app connected to PostgreSQL, with a tested `/api/health` endpoint
+- [x] React app that shows the backend's health through `services/api.js`
+- [x] `.env.example` files, `.gitignore` and README setup steps
 - [ ] CI that runs the backend tests and builds the frontend on every pull request
 
 **Done when:** the backend, React app and PostgreSQL run locally, health returns 200 (503 with the database stopped), and CI passes.
