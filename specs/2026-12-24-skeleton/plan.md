@@ -4,7 +4,7 @@ Work through the groups in order, with one local commit per group. The scope and
 
 ## 1. Backend base
 
-1.1. Create `backend/requirements.txt` (FastAPI, Uvicorn, SQLAlchemy, psycopg, pydantic-settings) and `backend/requirements-dev.txt` (adds pytest and httpx), with pinned versions.
+1.1. Create `backend/requirements.txt` (FastAPI, Uvicorn, SQLAlchemy, psycopg, pydantic-settings) and `backend/requirements-dev.txt` (adds pytest and httpx2), with pinned versions.
 
 1.2. Create `backend/.env.example`.
 
