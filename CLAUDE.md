@@ -18,7 +18,7 @@ Never run git push or gh pr create. The user does all pushing and PRs.
 
 ## Current state
 
-The phase 1 skeleton exists: a health endpoint, a page that shows it, and CI. There are no tables, migrations or login yet. The sections below also describe parts that later phases will add. Update this file as phases land.
+Phases 1 and 2 are built: a health endpoint, a page that shows it, CI, and the database schema with migrations and seed data. There are no login or data endpoints yet. The sections below also describe parts that later phases will add. Update this file as phases land.
 
 Each feature has its own spec in `specs/YYYY-MM-DD-feature-name/`: `requirements.md`, `plan.md` and `validation.md`.
 
@@ -39,13 +39,17 @@ Setup is in `README.md`. Run backend commands from `backend/` and frontend comma
 .venv/bin/uvicorn app.main:app --reload             # run on port 8000
 .venv/bin/pytest                                    # all tests
 .venv/bin/pytest tests/test_health.py::test_health_ok   # one test
+.venv/bin/alembic upgrade head                      # apply migrations
+.venv/bin/alembic revision --autogenerate --rev-id 0002 -m "add something"  # new migration; use the next number
+.venv/bin/alembic check                             # do the models match the migrations?
+.venv/bin/python -m app.seed                        # demo data, local database only
 
 # frontend/
 npm run dev                                         # run on port 5173
 npm run build                                       # production build
 ```
 
-There is no linter and there are no frontend tests, by choice. Add migration and seed commands here in phase 2.
+There is no linter and there are no frontend tests, by choice. Review every generated migration by hand.
 
 ## Architecture
 
@@ -63,7 +67,8 @@ n8n ────────┘         └─> LLM (ask only)
 ## Project-specific rules
 
 - Schema changes go only through Alembic, never `create_all`.
-- Tests use a separate PostgreSQL database (`TEST_DATABASE_URL`), never the development one.
+- Tests use a separate PostgreSQL database (`TEST_DATABASE_URL`), never the development one. `tests/conftest.py` erases it on every run and rebuilds it through the migrations; the `db` and `client` fixtures undo each test's changes.
+- The database handles deletes with `ON DELETE`, so relationships use `passive_deletes`. `tasks.subject_id` is `NO ACTION`, not `RESTRICT`, so that deleting a user works.
 - PostgreSQL is installed locally; do not add Docker for it.
 - All frontend API calls live in `frontend/src/services/api.js`; components and stores never call `fetch` directly.
 - The frontend uses plain JavaScript and plain CSS, without TypeScript or a UI library.
