@@ -27,7 +27,7 @@ def pytest_configure() -> None:
         pytest.exit("TEST_DATABASE_URL must use a different database name than DATABASE_URL.", returncode=1)
 
 
-def alembic_config(connection: Connection) -> Config:
+def build_alembic_config(connection: Connection) -> Config:
     """Make Alembic use this connection instead of the development database."""
     config = Config(ALEMBIC_INI)
     config.attributes["connection"] = connection
@@ -41,7 +41,7 @@ def test_engine() -> Generator[Engine]:
     with engine.begin() as connection:
         connection.execute(text("DROP SCHEMA public CASCADE"))
         connection.execute(text("CREATE SCHEMA public"))
-        command.upgrade(alembic_config(connection), "head")
+        command.upgrade(build_alembic_config(connection), "head")
     yield engine
     engine.dispose()
 
@@ -53,6 +53,11 @@ def connection(test_engine: Engine) -> Generator[Connection]:
         transaction = connection.begin()
         yield connection
         transaction.rollback()
+
+
+@pytest.fixture
+def alembic_config(connection: Connection) -> Config:
+    return build_alembic_config(connection)
 
 
 @pytest.fixture
