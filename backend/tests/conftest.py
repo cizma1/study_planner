@@ -1,13 +1,18 @@
 from collections.abc import Generator
+from pathlib import Path
 
 import pytest
+from alembic import command
+from alembic.config import Config
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, make_url
+from sqlalchemy import Connection, Engine, make_url, text
 from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.database import build_engine, get_db
 from app.main import app
+
+ALEMBIC_INI = Path(__file__).resolve().parent.parent / "alembic.ini"
 
 
 def pytest_configure() -> None:
@@ -15,34 +20,65 @@ def pytest_configure() -> None:
     if not settings.test_database_url:
         pytest.exit("Set TEST_DATABASE_URL before running the tests.", returncode=1)
 
-    test_url = make_url(settings.test_database_url)
-    dev_url = make_url(settings.database_url)
-    if (test_url.host, test_url.port, test_url.database) == (dev_url.host, dev_url.port, dev_url.database):
-        pytest.exit("TEST_DATABASE_URL must not be the same database as DATABASE_URL.", returncode=1)
+    # Compare names only: localhost and 127.0.0.1 are the same server.
+    test_name = make_url(settings.test_database_url).database
+    dev_name = make_url(settings.database_url).database
+    if not test_name or test_name == dev_name:
+        pytest.exit("TEST_DATABASE_URL must use a different database name than DATABASE_URL.", returncode=1)
 
 
-def use_engine(engine: Engine) -> None:
-    def override() -> Generator[Session]:
-        with Session(engine) as session:
-            yield session
+def alembic_config(connection: Connection) -> Config:
+    """Make Alembic use this connection instead of the development database."""
+    config = Config(ALEMBIC_INI)
+    config.attributes["connection"] = connection
+    return config
 
-    app.dependency_overrides[get_db] = override
+
+@pytest.fixture(scope="session")
+def test_engine() -> Generator[Engine]:
+    """Rebuild the test database through the migrations, once per run."""
+    engine = build_engine(settings.test_database_url)
+    with engine.begin() as connection:
+        connection.execute(text("DROP SCHEMA public CASCADE"))
+        connection.execute(text("CREATE SCHEMA public"))
+        command.upgrade(alembic_config(connection), "head")
+    yield engine
+    engine.dispose()
 
 
 @pytest.fixture
-def client() -> Generator[TestClient]:
-    engine = build_engine(settings.test_database_url)
-    use_engine(engine)
+def connection(test_engine: Engine) -> Generator[Connection]:
+    """A connection whose changes are undone after the test."""
+    with test_engine.connect() as connection:
+        transaction = connection.begin()
+        yield connection
+        transaction.rollback()
+
+
+@pytest.fixture
+def db(connection: Connection) -> Generator[Session]:
+    """A session whose changes are undone after the test, even if it commits."""
+    with Session(connection, join_transaction_mode="create_savepoint") as session:
+        yield session
+
+
+@pytest.fixture
+def client(db: Session) -> Generator[TestClient]:
+    app.dependency_overrides[get_db] = lambda: db
     yield TestClient(app)
     app.dependency_overrides.clear()
-    engine.dispose()
 
 
 @pytest.fixture
 def client_without_database() -> Generator[TestClient]:
     # Nothing listens on port 1, so connecting fails immediately.
     engine = build_engine("postgresql+psycopg://secret_user:secret_password@127.0.0.1:1/secret_db")
-    use_engine(engine)
+
+    def override() -> Generator[Session]:
+        with Session(engine) as session:
+            yield session
+
+    app.dependency_overrides[get_db] = override
     yield TestClient(app)
     app.dependency_overrides.clear()
     engine.dispose()
