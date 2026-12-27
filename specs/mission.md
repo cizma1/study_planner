@@ -12,6 +12,7 @@ Students with their own account. Each user sees and changes only their own data.
 
 - Register, log in and log out.
 - Create, view, edit and delete subjects, tasks and tags.
+- Log the time you study on a task.
 - Move a task between `pending`, `in_progress` and `completed`.
 - Ask a question and get an answer based on your tasks and notes, with its sources shown.
 
@@ -27,6 +28,29 @@ Students with their own account. Each user sees and changes only their own data.
 | Tags | Optional; any number of the user's tags |
 
 A subject that still has tasks cannot be deleted.
+
+### What a subject holds
+
+| Field | Rule |
+|---|---|
+| Name | Required; unique among the user's subjects |
+| Professor | Optional |
+| Exam date | Optional; a date with no time |
+
+### What a tag holds
+
+| Field | Rule |
+|---|---|
+| Name | Required; unique among the user's tags |
+| Color | Required; a hex value such as `#3B82F6`, which is the default |
+
+### What a study session holds
+
+| Field | Rule |
+|---|---|
+| Task | Required; one of the user's tasks |
+| Date | Required; a date with no time |
+| Minutes | Required; above 0 |
 
 ## Integrations
 

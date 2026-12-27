@@ -15,13 +15,13 @@ Ten phases, done in order. Each is split into small steps, and the app keeps wor
 - [x] FastAPI app connected to PostgreSQL, with a tested `/api/health` endpoint
 - [x] React app that shows the backend's health through `services/api.js`
 - [x] `.env.example` files, `.gitignore` and README setup steps
-- [ ] CI that runs the backend tests and builds the frontend on every pull request
+- [x] CI that runs the backend tests and builds the frontend on every pull request
 
 **Done when:** the backend, React app and PostgreSQL run locally, health returns 200 (503 with the database stopped), and CI passes.
 
 ## Phase 2: Database schema
 
-- [ ] Alembic setup and models for all five tables
+- [ ] Alembic setup and models for all six tables
 - [ ] Migration that creates them
 - [ ] Seed script that is safe to run more than once
 - [ ] Tests for constraints, defaults and relationships
@@ -39,9 +39,10 @@ Ten phases, done in order. Each is split into small steps, and the app keeps wor
 
 ## Phase 4: Core backend
 
-- [ ] Subject endpoints
+- [ ] Subject endpoints, including professor and exam date
 - [ ] Task endpoints
-- [ ] Tag endpoints and assigning tags to tasks
+- [ ] Tag endpoints, including color, and assigning tags to tasks
+- [ ] Study session endpoints
 - [ ] Filtering tasks by status
 - [ ] Ownership tests for every entity
 
@@ -49,11 +50,12 @@ Ten phases, done in order. Each is split into small steps, and the app keeps wor
 
 ## Phase 5: Core frontend
 
-- [ ] Subjects page
+- [ ] Subjects page, including professor and exam date
 - [ ] Task list with loading, error and empty states
 - [ ] Create, edit and delete a task
 - [ ] Change status and filter by it
-- [ ] Manage tags and assign them to tasks
+- [ ] Manage tags and their colors, and assign them to tasks
+- [ ] Log and view study time on a task
 
 **Done when:** full CRUD works at phone width and changes survive a refresh.
 
@@ -106,5 +108,4 @@ If nothing free meets every requirement, stop and decide together before continu
 
 ## Risks
 
-- **Table count:** the five tables include the `task_tags` join table. Confirm before phase 2 that it counts. If it does not, add a `study_sessions` table for time logged on a task.
 - **Late deployment:** hosting problems will surface near the end, so leave spare time for phases 9 and 10.

@@ -14,8 +14,8 @@ Run with pytest against the test database.
 
 ## CI
 
-- [ ] The backend job passes on the pull request
-- [ ] The frontend job passes on the pull request
+- [x] The backend job passes on the pull request
+- [x] The frontend job passes on the pull request
 
 ## Manual checks
 
@@ -41,5 +41,5 @@ The checks that stop PostgreSQL ran against a temporary server on another port, 
 
 - [x] The backend, React app and PostgreSQL run locally
 - [x] Health returns 200, or 503 with the database stopped
-- [ ] CI passes
-- [ ] Every phase 1 item in the [roadmap](../roadmap.md) is ticked
+- [x] CI passes
+- [x] Every phase 1 item in the [roadmap](../roadmap.md) is ticked

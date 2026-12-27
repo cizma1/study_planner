@@ -4,7 +4,7 @@
 
 | Part | Choice |
 |---|---|
-| Backend | Python, FastAPI, SQLAlchemy, Pydantic, Alembic, pytest |
+| Backend | Python, FastAPI, SQLAlchemy, Pydantic, Alembic, pwdlib (Argon2), pytest |
 | Frontend | React with Vite, Zustand, plain JavaScript and plain CSS |
 | Database | PostgreSQL, installed locally for development |
 | Automation | n8n |
@@ -49,18 +49,23 @@ Create each folder in the phase that needs it.
 | Table | Main columns | Relationships |
 |---|---|---|
 | `users` | `email` (unique), `password_hash`, `token_version` | Has many subjects, tasks and tags |
-| `subjects` | `user_id`, `name` | One subject has many tasks |
-| `tasks` | `user_id`, `subject_id`, `title`, `due_date`, `notes`, `status` | Belongs to one subject |
-| `tags` | `user_id`, `name` | Many-to-many with tasks |
+| `subjects` | `user_id`, `name`, `professor`, `exam_date` | One subject has many tasks |
+| `tasks` | `user_id`, `subject_id`, `title`, `due_date`, `notes`, `status` | Belongs to one subject; has many study sessions |
+| `tags` | `user_id`, `name`, `color` | Many-to-many with tasks |
 | `task_tags` | `task_id`, `tag_id` | Joins tasks and tags |
+| `study_sessions` | `task_id`, `studied_on`, `minutes` | Belongs to one task, and so to that task's user |
 
-- Every table except `task_tags` also has `id` and `created_at`. `tasks` has `updated_at` too.
+- Every table except `task_tags` also has an integer `id` and `created_at`. `tasks` has `updated_at` too.
 - Subject names and tag names are unique per user.
 - `status` is `pending` (default), `in_progress` or `completed`.
+- A subject's `professor` and `exam_date` are optional.
+- A tag's `color` is required: `#` followed by six hex digits, `#3B82F6` by default. The database checks the format.
+- A study session's `minutes` must be above 0.
+- Column types, constraints and delete rules are in the [database schema spec](2026-12-27-database-schema/requirements.md).
 
 ## Authentication
 
-- Store passwords only as hashes, using an established library.
+- Store passwords only as Argon2 hashes, using `pwdlib`.
 - Login returns a short-lived signed token, which clients send as a Bearer header. This avoids cross-site cookie problems if the frontend and API are hosted on different domains.
 - The token carries the user's `token_version`. Logging out increases it, which ends all of that user's sessions, on every device.
 - Because of that, the MCP server and n8n log in again when they receive a 401.
@@ -82,6 +87,9 @@ All paths start with `/api`. Everything except health, register and login requir
 | `GET /subjects/{id}`, `/tags/{id}`, `/tasks/{id}` | 200 | 401, 404 |
 | `PATCH /subjects/{id}`, `/tags/{id}`, `/tasks/{id}` | 200 | 401, 404, 409, 422 |
 | `DELETE /subjects/{id}`, `/tags/{id}`, `/tasks/{id}` | 204 | 401, 404, 409 |
+| `GET /tasks/{id}/sessions` | 200 | 401, 404 |
+| `POST /tasks/{id}/sessions` | 201 | 401, 404, 422 |
+| `DELETE /sessions/{id}` | 204 | 401, 404 |
 | `GET /tasks/due-soon` | 200 | 401, 422 |
 | `POST /ask` | 200 with the answer and its sources | 401, 422, 502 if the LLM fails |
 
