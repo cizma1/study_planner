@@ -56,14 +56,14 @@ Run with pytest against the test database.
 
 ## CI
 
-- [ ] The backend job passes on the pull request
-- [ ] The frontend job passes on the pull request
+- [x] The backend job passes on the pull request
+- [x] The frontend job passes on the pull request
 
 ## Manual checks
 
-- [ ] Following the README from a fresh clone with empty databases gives a migrated and seeded app
-- [ ] `psql` shows the six tables, plus `alembic_version`
-- [ ] The app still reports that the backend and database are working
+- [x] Following the README from a fresh clone with empty databases gives a migrated and seeded app
+- [x] `psql` shows the six tables, plus `alembic_version`
+- [x] The app still reports that the backend and database are working
 
 ## Review
 
@@ -75,5 +75,5 @@ Run with pytest against the test database.
 ## Phase 2 is complete when
 
 - [x] An empty database can be migrated and seeded
-- [ ] All tests pass in CI
+- [x] All tests pass in CI
 - [x] Every phase 2 item in the [roadmap](../roadmap.md) is ticked

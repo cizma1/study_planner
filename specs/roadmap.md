@@ -19,7 +19,7 @@ Ten phases, done in order. Each is split into small steps, and the app keeps wor
 
 **Done when:** the backend, React app and PostgreSQL run locally, health returns 200 (503 with the database stopped), and CI passes.
 
-## Phase 2: Database schema
+## Phase 2: Database schema ✅
 
 - [x] Alembic setup and models for all six tables
 - [x] Migration that creates them
