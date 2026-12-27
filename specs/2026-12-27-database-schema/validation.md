@@ -8,51 +8,51 @@ Run with pytest against the test database.
 
 ### Migrations
 
-- [ ] They go from empty to latest, back to empty, and to latest again
-- [ ] The models and the migrated database match
+- [x] They go from empty to latest, back to empty, and to latest again
+- [x] The models and the migrated database match
 
 ### Defaults
 
-- [ ] Task status is `pending`
-- [ ] Token version is 0
-- [ ] Tag color is `#3B82F6`
-- [ ] `created_at` is set, and `updated_at` changes when a task is edited
+- [x] Task status is `pending`
+- [x] Token version is 0
+- [x] Tag color is `#3B82F6`
+- [x] `created_at` is set, and `updated_at` changes when a task is edited
 
 ### Rejected by the database
 
-- [ ] A duplicate email, and an email with uppercase letters
-- [ ] A duplicate subject name or tag name for the same user
-- [ ] A blank subject name, tag name or task title
-- [ ] A task without a subject, and a task with an unknown status
-- [ ] Tag colors: null, `3B82F6`, `#FFF`, `#GGGGGG`, `#3B82F6FF` and `blue`
-- [ ] The same tag twice on one task
-- [ ] A study session with zero or negative minutes
+- [x] A duplicate email, and an email with uppercase letters
+- [x] A duplicate subject name or tag name for the same user
+- [x] A blank subject name, tag name or task title
+- [x] A task without a subject, and a task with an unknown status
+- [x] Tag colors: null, `3B82F6`, `#FFF`, `#GGGGGG`, `#3B82F6FF` and `blue`
+- [x] The same tag twice on one task
+- [x] A study session with zero or negative minutes
 
 ### Accepted by the database
 
-- [ ] Two users with the same subject name or tag name
-- [ ] A subject with a professor and exam date, and one without either
-- [ ] A task without a due date or notes
-- [ ] Tag colors in upper and lower case, such as `#EF4444` and `#ef4444`
+- [x] Two users with the same subject name or tag name
+- [x] A subject with a professor and exam date, and one without either
+- [x] A task without a due date or notes
+- [x] Tag colors in upper and lower case, such as `#EF4444` and `#ef4444`
 
 ### Relationships and deleting
 
-- [ ] One subject has many tasks, and one task has many study sessions
-- [ ] A task has many tags, and a tag is on many tasks
-- [ ] Deleting a user deletes all of their data and nobody else's
-- [ ] Deleting a task deletes its sessions and tag links, but not its tags
-- [ ] Deleting a tag keeps its tasks
-- [ ] Deleting a subject with tasks is refused; without tasks it works
+- [x] One subject has many tasks, and one task has many study sessions
+- [x] A task has many tags, and a tag is on many tasks
+- [x] Deleting a user deletes all of their data and nobody else's
+- [x] Deleting a task deletes its sessions and tag links, but not its tags
+- [x] Deleting a tag keeps its tasks
+- [x] Deleting a subject with tasks is refused; without tasks it works
 
 ### Seed script
 
-- [ ] Running it twice gives the same row counts
-- [ ] Stored passwords are hashes that verify against the demo passwords
-- [ ] It refuses to run against a database on another machine
+- [x] Running it twice gives the same row counts
+- [x] Stored passwords are hashes that verify against the demo passwords
+- [x] It refuses to run against a database on another machine
 
 ### Existing behavior
 
-- [ ] The health and CORS tests still pass
+- [x] The health and CORS tests still pass
 
 ## CI
 
@@ -67,13 +67,13 @@ Run with pytest against the test database.
 
 ## Review
 
-- [ ] `create_all` is not used: `grep -rn create_all backend/app backend/migrations backend/tests` finds nothing
-- [ ] No `.env` file or secret is tracked; the public demo passwords are the only passwords in the repository
-- [ ] Nothing listed as out of scope was added
-- [ ] The new commands in `README.md` and `CLAUDE.md` have been run and work
+- [x] `create_all` is not used: `grep -rn create_all backend/app backend/migrations backend/tests` finds nothing
+- [x] No `.env` file or secret is tracked; the only passwords in the repository are the public demo password, CI's throwaway login and fake test values
+- [x] Nothing listed as out of scope was added
+- [x] The new commands in `README.md` and `CLAUDE.md` have been run and work
 
 ## Phase 2 is complete when
 
-- [ ] An empty database can be migrated and seeded
+- [x] An empty database can be migrated and seeded
 - [ ] All tests pass in CI
-- [ ] Every phase 2 item in the [roadmap](../roadmap.md) is ticked
+- [x] Every phase 2 item in the [roadmap](../roadmap.md) is ticked

@@ -72,7 +72,7 @@ Password reset, social login, file uploads, collaboration and calendar sync.
 
 Phase numbers refer to [roadmap.md](roadmap.md).
 
-- [ ] At least 5 tables, users included, with a one-to-many and a many-to-many relationship; RAG-only tables do not count (phase 2)
+- [x] At least 5 tables, users included, with a one-to-many and a many-to-many relationship; RAG-only tables do not count (phase 2)
 - [ ] All schema changes go through migrations (phase 2 onwards)
 - [ ] Register, log in and log out work, with hashed passwords (phase 3)
 - [ ] Endpoints and pages are protected (phases 3 to 5)

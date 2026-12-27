@@ -21,10 +21,10 @@ Ten phases, done in order. Each is split into small steps, and the app keeps wor
 
 ## Phase 2: Database schema
 
-- [ ] Alembic setup and models for all six tables
-- [ ] Migration that creates them
-- [ ] Seed script that is safe to run more than once
-- [ ] Tests for constraints, defaults and relationships
+- [x] Alembic setup and models for all six tables
+- [x] Migration that creates them
+- [x] Seed script that is safe to run more than once
+- [x] Tests for constraints, defaults and relationships
 
 **Done when:** an empty database can be migrated and seeded, and the tests pass.
 
