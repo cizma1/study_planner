@@ -1,41 +1,46 @@
 import { useEffect } from 'react'
-import { useHealthStore } from './store/healthStore.js'
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router'
+import SessionCheck from './components/SessionCheck.jsx'
+import HomePage from './pages/HomePage.jsx'
+import LoginPage from './pages/LoginPage.jsx'
+import RegisterPage from './pages/RegisterPage.jsx'
+import StatusPage from './pages/StatusPage.jsx'
+import { useAuthStore } from './store/authStore.js'
 
-const MESSAGES = {
-  loading: { className: 'muted', text: 'Checking the backend…' },
-  healthy: { className: 'success', text: 'The backend and database are working.' },
-  'database-down': {
-    className: 'error',
-    text: 'The backend is working, but the database is unavailable.',
-  },
-  unreachable: { className: 'error', text: 'The backend cannot be reached.' },
+function LoggedInOnly() {
+  const status = useAuthStore((state) => state.status)
+  if (status === 'logged-in') return <Outlet />
+  if (status === 'logged-out') return <Navigate to="/login" replace />
+  return <SessionCheck />
+}
+
+function LoggedOutOnly() {
+  const status = useAuthStore((state) => state.status)
+  if (status === 'logged-out') return <Outlet />
+  if (status === 'logged-in') return <Navigate to="/" replace />
+  return <SessionCheck />
 }
 
 export default function App() {
-  const status = useHealthStore((state) => state.status)
-  const loadHealth = useHealthStore((state) => state.loadHealth)
+  const restoreSession = useAuthStore((state) => state.restoreSession)
 
   useEffect(() => {
-    loadHealth()
-  }, [loadHealth])
-
-  const { className, text } = MESSAGES[status]
-  const failed = status === 'database-down' || status === 'unreachable'
+    restoreSession()
+  }, [restoreSession])
 
   return (
-    <main className="page">
-      <h1>Study Planner</h1>
-      <section className="card">
-        <h2>System status</h2>
-        <p className={className} role="status">
-          {text}
-        </p>
-        {failed && (
-          <button type="button" onClick={loadHealth}>
-            Try again
-          </button>
-        )}
-      </section>
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<LoggedInOnly />}>
+          <Route path="/" element={<HomePage />} />
+        </Route>
+        <Route element={<LoggedOutOnly />}>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+        </Route>
+        <Route path="/status" element={<StatusPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
   )
 }
