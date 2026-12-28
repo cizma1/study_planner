@@ -74,7 +74,7 @@ Phase numbers refer to [roadmap.md](roadmap.md).
 
 - [x] At least 5 tables, users included, with a one-to-many and a many-to-many relationship; RAG-only tables do not count (phase 2)
 - [ ] All schema changes go through migrations (phase 2 onwards)
-- [ ] Register, log in and log out work, with hashed passwords (phase 3)
+- [x] Register, log in and log out work, with hashed passwords (phase 3)
 - [ ] Endpoints and pages are protected (phases 3 to 5)
 - [ ] Main entities have full, validated CRUD from the React UI through the API to PostgreSQL (phases 4 and 5)
 - [ ] At least one n8n workflow is connected to the app, with its export in the repository (phase 6)

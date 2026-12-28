@@ -2,7 +2,7 @@
 
 A web app for tracking study tasks and asking questions about your own study notes.
 
-Built with FastAPI, React and PostgreSQL. So far it contains the database schema and a page that shows whether the backend and database are working.
+Built with FastAPI, React and PostgreSQL. So far you can register, log in and log out. Subjects, tasks and tags have database tables but no pages yet.
 
 ## What you need
 
@@ -34,6 +34,14 @@ cp .env.example .env
 
 Open `backend/.env` and replace `USER` and `PASSWORD` in both database addresses with your PostgreSQL login. If your PostgreSQL needs no password, which is the default for Postgres.app, use `YOUR_USER@localhost` instead of `USER:PASSWORD@localhost`.
 
+Then generate a key and paste it after `SECRET_KEY=` in the same file. The backend refuses to start without one.
+
+```sh
+python3 -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+Keep the key private. Changing it logs everyone out.
+
 ### 3. Tables and demo data
 
 ```sh
@@ -49,7 +57,7 @@ Run `alembic upgrade head` again whenever you pull new migrations. Seeding is op
 | `ana@example.com` | `demo-password` |
 | `ben@example.com` | `demo-password` |
 
-Logging in is not available yet.
+The demo password is weaker than the app allows for new accounts. The rules for a new password are shown on the register page.
 
 ### 4. Frontend
 
@@ -74,6 +82,7 @@ npm run dev
 ```
 
 - App: http://localhost:5173
+- System status, no login needed: http://localhost:5173/status
 - API documentation: http://localhost:8000/docs
 - Health check: http://localhost:8000/api/health
 

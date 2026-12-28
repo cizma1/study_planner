@@ -8,55 +8,55 @@ Run with pytest against the test database.
 
 ### Register
 
-- [ ] A valid request returns 201 with exactly `id`, `email` and `created_at`
-- [ ] The stored password is a hash that verifies
-- [ ] The email is stored in lowercase
-- [ ] A taken email returns 409, also in different letter case
-- [ ] An invalid email returns 422
+- [x] A valid request returns 201 with exactly `id`, `email` and `created_at`
+- [x] The stored password is a hash that verifies
+- [x] The email is stored in lowercase
+- [x] A taken email returns 409, also in different letter case
+- [x] An invalid email returns 422
 
 ### Password rules
 
 Each refused password reports exactly the rules it breaks.
 
-- [ ] 7 characters: `length`
-- [ ] 129 characters: `length`
-- [ ] No uppercase letter: `uppercase`
-- [ ] No lowercase letter: `lowercase`
-- [ ] No number: `number`
-- [ ] No special character: `special`
-- [ ] A space is not a special character: `special`
-- [ ] An accented letter is not a special character: `special`
-- [ ] Several broken rules are all reported
-- [ ] Exactly 8 and exactly 128 characters are accepted
-- [ ] No 422 response contains the submitted password
+- [x] 7 characters: `length`
+- [x] 129 characters: `length`
+- [x] No uppercase letter: `uppercase`
+- [x] No lowercase letter: `lowercase`
+- [x] No number: `number`
+- [x] No special character: `special`
+- [x] A space is not a special character: `special`
+- [x] An accented letter is not a special character: `special`
+- [x] Several broken rules are all reported
+- [x] Exactly 8 and exactly 128 characters are accepted
+- [x] No 422 response contains the submitted password
 
 ### Log in
 
-- [ ] Correct details return 200 with a token that works
-- [ ] The email works in different letter case
-- [ ] Both demo users can log in with `demo-password`, which breaks the registration rules
-- [ ] A wrong password and an unknown email return identical 401 responses
+- [x] Correct details return 200 with a token that works
+- [x] The email works in different letter case
+- [x] Both demo users can log in with `demo-password`, which breaks the registration rules
+- [x] A wrong password and an unknown email return identical 401 responses
 
 ### Protected endpoints
 
 `/auth/me` and `/auth/logout` return 401 for a token that is:
 
-- [ ] missing or malformed
-- [ ] expired
-- [ ] signed with another key
-- [ ] for a deleted user
+- [x] missing or malformed
+- [x] expired
+- [x] signed with another key
+- [x] for a deleted user
 
 ### Log out
 
-- [ ] The token stops working
-- [ ] Another token of the same user also stops working
-- [ ] Another user's token still works
-- [ ] The user can log in again
+- [x] The token stops working
+- [x] Another token of the same user also stops working
+- [x] Another user's token still works
+- [x] The user can log in again
 
 ### Settings and existing behavior
 
-- [ ] A missing or short `SECRET_KEY` stops the app from starting
-- [ ] All tests from earlier phases still pass
+- [x] A missing or short `SECRET_KEY` stops the app from starting
+- [x] All tests from earlier phases still pass
 
 ## CI
 
@@ -78,17 +78,17 @@ Each refused password reports exactly the rules it breaks.
 
 ## Review
 
-- [ ] No `.env` file or real secret is tracked
-- [ ] `fetch(` appears only in `services/api.js`
-- [ ] No user content is rendered as raw HTML: `grep -rn dangerouslySetInnerHTML frontend/src` finds nothing
-- [ ] The password rules are used only by the register request
-- [ ] Nothing listed as out of scope was added
-- [ ] The new commands in `README.md` and `CLAUDE.md` have been run and work
+- [x] No `.env` file or real secret is tracked
+- [x] `fetch(` appears only in `services/api.js`
+- [x] No user content is rendered as raw HTML: `grep -rn dangerouslySetInnerHTML frontend/src` finds nothing
+- [x] The password rules are used only by the register request
+- [x] Nothing listed as out of scope was added
+- [x] The new commands in `README.md` and `CLAUDE.md` have been run and work
 
 ## Phase 3 is complete when
 
-- [ ] A token stops working after logout
-- [ ] Protected endpoints return 401 without a valid token
-- [ ] Logged-out visitors are sent to login
+- [x] A token stops working after logout
+- [x] Protected endpoints return 401 without a valid token
+- [x] Logged-out visitors are sent to login
 - [ ] All tests pass in CI
-- [ ] Every phase 3 item in the [roadmap](../roadmap.md) is ticked
+- [x] Every phase 3 item in the [roadmap](../roadmap.md) is ticked

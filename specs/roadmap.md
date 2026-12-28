@@ -30,10 +30,10 @@ Ten phases, done in order. Each is split into small steps, and the app keeps wor
 
 ## Phase 3: Authentication
 
-- [ ] Register and log in endpoints, with hashed passwords and password rules for new accounts
-- [ ] Log out and `/api/auth/me` endpoints
-- [ ] Register and login pages
-- [ ] Protected pages, a log out button and a public status page
+- [x] Register and log in endpoints, with hashed passwords and password rules for new accounts
+- [x] Log out and `/api/auth/me` endpoints
+- [x] Register and login pages
+- [x] Protected pages, a log out button and a public status page
 
 **Done when:** a token stops working after logout, protected endpoints return 401 without a valid token, and logged-out visitors are sent to login.
 
