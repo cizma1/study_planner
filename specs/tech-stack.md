@@ -4,8 +4,8 @@
 
 | Part | Choice |
 |---|---|
-| Backend | Python, FastAPI, SQLAlchemy, Pydantic, Alembic, pwdlib (Argon2), pytest |
-| Frontend | React with Vite, Zustand, plain JavaScript and plain CSS |
+| Backend | Python, FastAPI, SQLAlchemy, Pydantic, Alembic, pwdlib (Argon2), PyJWT, pytest |
+| Frontend | React with Vite, React Router, Zustand, plain JavaScript and plain CSS |
 | Database | PostgreSQL, installed locally for development |
 | Automation | n8n |
 | Agent access | MCP server in Python |
@@ -29,7 +29,7 @@ Create each folder in the phase that needs it.
 ## Backend rules
 
 - Return JSON with meaningful HTTP status codes.
-- Validate all input with Pydantic.
+- Validate all input with Pydantic. A 422 response never repeats the submitted values, because they can include a password.
 - Allow CORS only for the origins listed in configuration.
 
 ## Frontend rules
@@ -66,9 +66,11 @@ Create each folder in the phase that needs it.
 ## Authentication
 
 - Store passwords only as Argon2 hashes, using `pwdlib`.
-- Login returns a short-lived signed token, which clients send as a Bearer header. This avoids cross-site cookie problems if the frontend and API are hosted on different domains.
+- A new password needs 8 to 128 characters, with at least one uppercase letter, lowercase letter, number and special character. These rules apply only when registering, never at login. Details are in the [authentication spec](2026-12-28-authentication/requirements.md).
+- Login returns a signed token that lasts 24 hours and is not renewed, which clients send as a Bearer header. This avoids cross-site cookie problems if the frontend and API are hosted on different domains.
 - The token carries the user's `token_version`. Logging out increases it, which ends all of that user's sessions, on every device.
-- Because of that, the MCP server and n8n log in again when they receive a 401.
+- The frontend keeps the token in localStorage. Scripts can read it there, so never render user content as raw HTML.
+- Because of that logout rule, the MCP server and n8n log in again when they receive a 401.
 - Filter every query by the current user. Another user's record returns 404.
 
 ## API
@@ -119,7 +121,7 @@ All paths start with `/api`. Everything except health, register and login requir
 
 - Real values live only in git-ignored `.env` files, CI secrets and host settings.
 - Commit `.env.example` files with placeholders:
-  - `backend/.env.example`: `DATABASE_URL`, `TEST_DATABASE_URL`, `CORS_ORIGINS`, and `SECRET_KEY` from phase 3
+  - `backend/.env.example`: `DATABASE_URL`, `TEST_DATABASE_URL`, `CORS_ORIGINS`, and `SECRET_KEY` (at least 32 characters; the app refuses to start without it)
   - `frontend/.env.example`: `VITE_API_URL`
 - `VITE_` values are visible in the browser, so never put a secret in one.
 - Keep Terraform state out of git, because it can contain secrets.

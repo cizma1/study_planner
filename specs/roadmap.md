@@ -30,10 +30,10 @@ Ten phases, done in order. Each is split into small steps, and the app keeps wor
 
 ## Phase 3: Authentication
 
-- [ ] Register and log in endpoints, with hashed passwords
+- [ ] Register and log in endpoints, with hashed passwords and password rules for new accounts
 - [ ] Log out and `/api/auth/me` endpoints
 - [ ] Register and login pages
-- [ ] Protected pages and a log out button
+- [ ] Protected pages, a log out button and a public status page
 
 **Done when:** a token stops working after logout, protected endpoints return 401 without a valid token, and logged-out visitors are sent to login.
 
@@ -89,6 +89,7 @@ Ten phases, done in order. Each is split into small steps, and the app keeps wor
 ## Phase 9: Deployment and CI/CD
 
 - [ ] Compare current free hosting options, including sleep, expiry and database limits
+- [ ] Decide whether to limit login attempts before going live
 - [ ] Terraform that creates the hosting
 - [ ] First deployment to a public URL
 - [ ] Deployment on every merge to main, followed by a health check
