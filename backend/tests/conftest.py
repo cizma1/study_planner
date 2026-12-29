@@ -1,4 +1,4 @@
-from collections.abc import Generator
+from collections.abc import Callable, Generator
 from pathlib import Path
 
 import pytest
@@ -11,8 +11,11 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.database import build_engine, get_db
 from app.main import app
+from app.models import User
+from app.security import create_token, hash_password
 
 ALEMBIC_INI = Path(__file__).resolve().parent.parent / "alembic.ini"
+TEST_PASSWORD = "Str0ng!pass"
 
 
 def pytest_configure() -> None:
@@ -87,3 +90,20 @@ def client_without_database() -> Generator[TestClient]:
     yield TestClient(app)
     app.dependency_overrides.clear()
     engine.dispose()
+
+
+@pytest.fixture
+def add_user(db: Session) -> Callable[[str], tuple[User, dict[str, str]]]:
+    """Create a user and return them with the headers that log them in."""
+
+    def add(email: str) -> tuple[User, dict[str, str]]:
+        user = User(email=email, password_hash=hash_password(TEST_PASSWORD))
+        db.add(user)
+        db.commit()
+        return user, bearer(create_token(user.id, user.token_version))
+
+    return add
+
+
+def bearer(token: str) -> dict[str, str]:
+    return {"Authorization": f"Bearer {token}"}

@@ -72,6 +72,63 @@ button {
   cursor: pointer;
 }
 
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.field {
+  margin-top: 1rem;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+/* 1rem text keeps phones from zooming in when a field is selected. */
+.field input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--muted);
+  border-radius: 0.375rem;
+  font: inherit;
+}
+
+.field input[aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+.field .error {
+  margin-top: 0.25rem;
+}
+
+.field ~ p.error {
+  margin-top: 1rem;
+}
+
+.rules {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  font-size: 0.875rem;
+}
+
+.page-link {
+  margin: 1rem 0 0;
+}
+
+.page-link a {
+  color: var(--accent);
+}
+
+.break-word {
+  overflow-wrap: anywhere;
+}
+
+a:focus-visible,
+input:focus-visible,
 button:focus-visible {
   outline: 3px solid var(--text);
   outline-offset: 2px;

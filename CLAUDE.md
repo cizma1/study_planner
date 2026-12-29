@@ -18,7 +18,7 @@ Never run git push or gh pr create. The user does all pushing and PRs.
 
 ## Current state
 
-Phases 1 and 2 are built: a health endpoint, a page that shows it, CI, and the database schema with migrations and seed data. There are no login or data endpoints yet. The sections below also describe parts that later phases will add. Update this file as phases land.
+Phases 1 to 3 are built: a health endpoint and status page, CI, the database schema with migrations and seed data, and register, log in and log out. There are no subject, task or tag endpoints or pages yet. The sections below also describe parts that later phases will add. Update this file as phases land.
 
 Each feature has its own spec in `specs/YYYY-MM-DD-feature-name/`: `requirements.md`, `plan.md` and `validation.md`.
 
@@ -66,6 +66,11 @@ n8n ────────┘         └─> LLM (ask only)
 
 ## Project-specific rules
 
+- Protect an endpoint by adding a `user: CurrentUser` parameter, from `app/dependencies.py`. In tests, `add_user(email)` returns a user and the headers that log them in.
+- Password rules live in `PASSWORD_RULES` in `app/schemas.py` and apply only to registering, never to login; the demo password breaks them on purpose. The frontend only describes them, in `PasswordRules.jsx`, and marks the codes the backend returns.
+- 422 responses never repeat submitted values. A handler in `app/main.py` removes them.
+- `services/api.js` adds the token to every request. On a 401 it tells `store/authStore.js`, which logs the user out. Put pages that need a login under `LoggedInOnly` in `App.jsx`.
+- The token is in localStorage, so never render user content as raw HTML.
 - Schema changes go only through Alembic, never `create_all`.
 - Tests use a separate PostgreSQL database (`TEST_DATABASE_URL`), never the development one. `tests/conftest.py` erases it on every run and rebuilds it through the migrations; the `db` and `client` fixtures undo each test's changes.
 - The database handles deletes with `ON DELETE`, so relationships use `passive_deletes`. `tasks.subject_id` is `NO ACTION`, not `RESTRICT`, so that deleting a user works.

@@ -31,6 +31,8 @@ jobs:
       # Required setting, but the tests never connect to it.
       DATABASE_URL: postgresql+psycopg://ci:ci@localhost:5432/study_planner
       TEST_DATABASE_URL: postgresql+psycopg://ci:ci@localhost:5432/study_planner_test
+      # Throwaway key, used only by the tests in this job.
+      SECRET_KEY: ci-only-key-that-signs-nothing-real-0000
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
