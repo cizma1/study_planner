@@ -28,7 +28,7 @@ Ten phases, done in order. Each is split into small steps, and the app keeps wor
 
 **Done when:** an empty database can be migrated and seeded, and the tests pass.
 
-## Phase 3: Authentication
+## Phase 3: Authentication ✅
 
 - [x] Register and log in endpoints, with hashed passwords and password rules for new accounts
 - [x] Log out and `/api/auth/me` endpoints
