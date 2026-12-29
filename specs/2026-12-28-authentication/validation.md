@@ -60,21 +60,21 @@ Each refused password reports exactly the rules it breaks.
 
 ## CI
 
-- [ ] The backend job passes on the pull request
-- [ ] The frontend job passes on the pull request
+- [x] The backend job passes on the pull request
+- [x] The frontend job passes on the pull request
 
 ## Manual checks
 
-- [ ] The register form shows the password rules, and marks the ones a weak password breaks
-- [ ] Registering leads to the login page with the "Account created" message
-- [ ] A demo user can log in
-- [ ] The login survives a refresh and opening a new tab
-- [ ] Logging out returns to the login page, and `/` then redirects to `/login`
-- [ ] While logged in, `/login` and `/register` redirect to `/`
-- [ ] Logging out in one browser ends the session in another at its next refresh
-- [ ] With the backend stopped, `/` shows an error, and retry works once it is running, without logging in again
-- [ ] `/status` works while logged out
-- [ ] At 375 px width, every page is usable with no sideways scrolling
+- [x] The register form shows the password rules, and marks the ones a weak password breaks
+- [x] Registering leads to the login page with the "Account created" message
+- [x] A demo user can log in
+- [x] The login survives a refresh and opening a new tab
+- [x] Logging out returns to the login page, and `/` then redirects to `/login`
+- [x] While logged in, `/login` and `/register` redirect to `/`
+- [x] Logging out in one browser ends the session in another at its next refresh
+- [x] With the backend stopped, `/` shows an error, and retry works once it is running, without logging in again
+- [x] `/status` works while logged out
+- [x] At 375 px width, every page is usable with no sideways scrolling
 
 ## Review
 
@@ -90,5 +90,5 @@ Each refused password reports exactly the rules it breaks.
 - [x] A token stops working after logout
 - [x] Protected endpoints return 401 without a valid token
 - [x] Logged-out visitors are sent to login
-- [ ] All tests pass in CI
+- [x] All tests pass in CI
 - [x] Every phase 3 item in the [roadmap](../roadmap.md) is ticked
