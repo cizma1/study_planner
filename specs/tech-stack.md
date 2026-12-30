@@ -60,7 +60,7 @@ Create each folder in the phase that needs it.
 - `status` is `pending` (default), `in_progress` or `completed`.
 - A subject's `professor` and `exam_date` are optional.
 - A tag's `color` is required: `#` followed by six hex digits, `#3B82F6` by default. The database checks the format.
-- A study session's `minutes` must be above 0.
+- A study session's `minutes` must be above 0. The API also limits them to 1,440 and refuses dates in the future.
 - Column types, constraints and delete rules are in the [database schema spec](2026-12-27-database-schema/requirements.md).
 
 ## Authentication
@@ -84,19 +84,27 @@ All paths start with `/api`. Everything except health, register and login requir
 | `POST /auth/login` | 200 | 401, 422 |
 | `POST /auth/logout` | 204 | 401 |
 | `GET /auth/me` | 200 | 401 |
-| `GET /subjects`, `/tags`, `/tasks` | 200 | 401, 422 for an invalid filter |
-| `POST /subjects`, `/tags`, `/tasks` | 201 | 401, 404, 409, 422 |
-| `GET /subjects/{id}`, `/tags/{id}`, `/tasks/{id}` | 200 | 401, 404 |
-| `PATCH /subjects/{id}`, `/tags/{id}`, `/tasks/{id}` | 200 | 401, 404, 409, 422 |
-| `DELETE /subjects/{id}`, `/tags/{id}`, `/tasks/{id}` | 204 | 401, 404, 409 |
-| `GET /tasks/{id}/sessions` | 200 | 401, 404 |
+| `GET /subjects`, `/tags` | 200 | 401 |
+| `GET /tasks`, optionally `?status=` | 200 | 401, 422 for an unknown status |
+| `POST /subjects`, `/tags` | 201 | 401, 409, 422 |
+| `POST /tasks` | 201 | 401, 404, 422 |
+| `GET /subjects/{id}`, `/tags/{id}`, `/tasks/{id}` | 200 | 401, 404, 422 |
+| `PATCH /subjects/{id}`, `/tags/{id}` | 200 | 401, 404, 409, 422 |
+| `PATCH /tasks/{id}` | 200 | 401, 404, 422 |
+| `DELETE /subjects/{id}` | 204 | 401, 404, 409, 422 |
+| `DELETE /tags/{id}`, `/tasks/{id}` | 204 | 401, 404, 422 |
+| `GET /tasks/{id}/sessions` | 200 | 401, 404, 422 |
 | `POST /tasks/{id}/sessions` | 201 | 401, 404, 422 |
-| `DELETE /sessions/{id}` | 204 | 401, 404 |
+| `DELETE /sessions/{id}` | 204 | 401, 404, 422 |
 | `GET /tasks/due-soon` | 200 | 401, 422 |
 | `POST /ask` | 200 with the answer and its sources | 401, 422, 502 if the LLM fails |
 
 - 409 means a duplicate subject or tag name, or deleting a subject that still has tasks.
 - 404 also covers creating or editing a task with a subject or tag that is not the user's.
+- 422 also covers an ID that is not a valid number, and unknown fields in the request body.
+- A task is returned with its full subject and tags. Clients save them by sending `subject_id` and `tag_ids`.
+- `PATCH` changes only the fields sent. `null` clears an optional field, and `tag_ids` replaces the whole list.
+- Field rules, length limits and list order are in the [core backend spec](2026-12-30-core-backend/requirements.md).
 
 ## Integrations
 

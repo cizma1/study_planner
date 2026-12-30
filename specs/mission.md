@@ -49,8 +49,8 @@ A subject that still has tasks cannot be deleted.
 | Field | Rule |
 |---|---|
 | Task | Required; one of the user's tasks |
-| Date | Required; a date with no time |
-| Minutes | Required; above 0 |
+| Date | Required; a date with no time, not in the future |
+| Minutes | Required; 1 to 1,440 (one day) |
 
 ## Integrations
 
