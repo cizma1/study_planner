@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field, StringConstraints
 from pydantic_core import PydanticCustomError
 
-from app.models import DEFAULT_TAG_COLOR
+from app.models import DEFAULT_TAG_COLOR, TASK_STATUSES
 
 # Each rule for a new password: code, message, and the check it must pass.
 PASSWORD_RULES = (
@@ -124,3 +124,40 @@ class TagResponse(BaseModel):
     name: str
     color: str
     created_at: datetime
+
+
+Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200), NoNullCharacters]
+Notes = Annotated[str, StringConstraints(max_length=10_000), NoNullCharacters]
+TaskStatus = Literal[TASK_STATUSES]
+
+
+class TaskCreate(RequestBody):
+    title: Title
+    subject_id: RecordId
+    due_date: date | None = None
+    notes: Notes | None = None
+    status: TaskStatus = "pending"
+    tag_ids: list[RecordId] = []
+
+
+class TaskUpdate(RequestBody):
+    title: Title = None
+    subject_id: RecordId = None
+    due_date: date | None = None
+    notes: Notes | None = None
+    status: TaskStatus = None
+    tag_ids: list[RecordId] = None
+
+
+class TaskResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    title: str
+    subject: SubjectResponse
+    due_date: date | None
+    notes: str | None
+    status: TaskStatus
+    tags: list[TagResponse]
+    created_at: datetime
+    updated_at: datetime

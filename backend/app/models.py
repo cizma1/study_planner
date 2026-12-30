@@ -94,7 +94,9 @@ class Task(Base):
 
     user: Mapped[User] = relationship(back_populates="tasks")
     subject: Mapped[Subject] = relationship(back_populates="tasks")
-    tags: Mapped[list[Tag]] = relationship(secondary=task_tags, back_populates="tasks", passive_deletes=True)
+    tags: Mapped[list[Tag]] = relationship(
+        secondary=task_tags, back_populates="tasks", order_by="Tag.name", passive_deletes=True
+    )
     study_sessions: Mapped[list[StudySession]] = relationship(
         back_populates="task", cascade="all, delete-orphan", passive_deletes=True
     )
