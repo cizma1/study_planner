@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import settings
-from app.routers import auth, health
+from app.routers import auth, health, subjects
 
 app = FastAPI(title="Study Planner API")
 
@@ -26,3 +26,4 @@ def handle_validation_error(request: Request, error: RequestValidationError) -> 
 
 app.include_router(health.router, prefix="/api")
 app.include_router(auth.router, prefix="/api")
+app.include_router(subjects.router, prefix="/api")

@@ -1,7 +1,7 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field, StringConstraints
 from pydantic_core import PydanticCustomError
 
 # Each rule for a new password: code, message, and the check it must pass.
@@ -49,4 +49,54 @@ class UserResponse(BaseModel):
 
     id: int
     email: str
+    created_at: datetime
+
+
+def refuse_null_characters(text: str) -> str:
+    if "\0" in text:
+        raise PydanticCustomError("null_character", "Text cannot contain null characters")
+    return text
+
+
+# PostgreSQL cannot store a null character, or an ID above this one.
+NoNullCharacters = AfterValidator(refuse_null_characters)
+RecordId = Annotated[int, Field(ge=1, le=2**31 - 1)]
+
+Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100), NoNullCharacters]
+# Blank means no professor.
+Professor = Annotated[
+    Annotated[str, StringConstraints(strip_whitespace=True, max_length=100), NoNullCharacters] | None,
+    AfterValidator(lambda professor: professor or None),
+]
+
+
+class RequestBody(BaseModel):
+    """Refuses unknown fields, so a typo never looks like a successful edit."""
+
+    model_config = ConfigDict(extra="forbid")
+
+
+# In the Update classes every field can be left out, and the routers save only the ones sent.
+# Defaults are not validated, so "name: Name = None" can be left out but refuses null.
+
+
+class SubjectCreate(RequestBody):
+    name: Name
+    professor: Professor = None
+    exam_date: date | None = None
+
+
+class SubjectUpdate(RequestBody):
+    name: Name = None
+    professor: Professor = None
+    exam_date: date | None = None
+
+
+class SubjectResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    professor: str | None
+    exam_date: date | None
     created_at: datetime

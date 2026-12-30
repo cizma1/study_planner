@@ -107,3 +107,17 @@ def add_user(db: Session) -> Callable[[str], tuple[User, dict[str, str]]]:
 
 def bearer(token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture
+def ana(client: TestClient, add_user) -> TestClient:
+    """A client logged in as a new user."""
+    _, headers = add_user("ana.test@example.com")
+    return TestClient(app, headers=headers)
+
+
+@pytest.fixture
+def ben(client: TestClient, add_user) -> TestClient:
+    """A client logged in as a second user."""
+    _, headers = add_user("ben.test@example.com")
+    return TestClient(app, headers=headers)
