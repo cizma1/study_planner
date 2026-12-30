@@ -39,12 +39,12 @@ Ten phases, done in order. Each is split into small steps, and the app keeps wor
 
 ## Phase 4: Core backend
 
-- [ ] Subject endpoints, including professor and exam date
-- [ ] Task endpoints
-- [ ] Tag endpoints, including color, and assigning tags to tasks
-- [ ] Study session endpoints
-- [ ] Filtering tasks by status
-- [ ] Ownership tests for every entity
+- [x] Subject endpoints, including professor and exam date
+- [x] Task endpoints
+- [x] Tag endpoints, including color, and assigning tags to tasks
+- [x] Study session endpoints
+- [x] Filtering tasks by status
+- [x] Ownership tests for every entity
 
 **Done when:** all endpoints are validated and tested, and no user can reach another user's data.
 

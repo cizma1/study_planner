@@ -18,7 +18,7 @@ Never run git push or gh pr create. The user does all pushing and PRs.
 
 ## Current state
 
-Phases 1 to 3 are built: a health endpoint and status page, CI, the database schema with migrations and seed data, and register, log in and log out. There are no subject, task or tag endpoints or pages yet. The sections below also describe parts that later phases will add. Update this file as phases land.
+Phases 1 to 4 are built: a health endpoint and status page, CI, the database schema with migrations and seed data, register, log in and log out, and the endpoints for subjects, tags, tasks and study sessions. There are no pages for those yet. The sections below also describe parts that later phases will add. Update this file as phases land.
 
 Each feature has its own spec in `specs/YYYY-MM-DD-feature-name/`: `requirements.md`, `plan.md` and `validation.md`.
 
@@ -67,6 +67,9 @@ n8n ────────┘         └─> LLM (ask only)
 ## Project-specific rules
 
 - Protect an endpoint by adding a `user: CurrentUser` parameter, from `app/dependencies.py`. In tests, `add_user(email)` returns a user and the headers that log them in.
+- Find a user's record with `get_owned` from `app/ownership.py`, and pass `lock=True` before changing or deleting it. A new endpoint must be added to the lists in `tests/test_ownership.py`, or that test fails.
+- Save records with `save` from `app/database.py`. It turns broken constraints into 409 or 404, and builds the response before committing, because another request could delete the record right after.
+- Request schemas extend `RequestBody`, which refuses unknown fields. In the `...Update` classes, `field: Type = None` can be left out but refuses `null`; save only the fields sent, with `model_dump(exclude_unset=True)`.
 - Password rules live in `PASSWORD_RULES` in `app/schemas.py` and apply only to registering, never to login; the demo password breaks them on purpose. The frontend only describes them, in `PasswordRules.jsx`, and marks the codes the backend returns.
 - 422 responses never repeat submitted values. A handler in `app/main.py` removes them.
 - `services/api.js` adds the token to every request. On a 401 it tells `store/authStore.js`, which logs the user out. Put pages that need a login under `LoggedInOnly` in `App.jsx`.

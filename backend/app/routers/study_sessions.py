@@ -3,7 +3,7 @@ from collections.abc import Sequence
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
 
-from app.database import commit_or_refuse
+from app.database import save
 from app.dependencies import CurrentUser, DbSession
 from app.models import StudySession, Task
 from app.ownership import get_owned
@@ -25,17 +25,13 @@ def list_study_sessions(task_id: RecordId, user: CurrentUser, db: DbSession) -> 
     ).all()
 
 
-@router.post(
-    "/tasks/{task_id}/sessions", status_code=status.HTTP_201_CREATED, response_model=StudySessionResponse
-)
+@router.post("/tasks/{task_id}/sessions", status_code=status.HTTP_201_CREATED)
 def create_study_session(
     task_id: RecordId, data: StudySessionCreate, user: CurrentUser, db: DbSession
-) -> StudySession:
+) -> StudySessionResponse:
     task = get_owned(db, Task, task_id, user)
     study_session = StudySession(task_id=task.id, **data.model_dump())
-    db.add(study_session)
-    commit_or_refuse(db, JUST_DELETED)
-    return study_session
+    return save(db, study_session, StudySessionResponse, JUST_DELETED)
 
 
 @router.delete("/sessions/{session_id}", status_code=status.HTTP_204_NO_CONTENT)

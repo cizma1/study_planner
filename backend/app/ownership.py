@@ -13,7 +13,7 @@ def get_owned[Record: (Subject, Tag, Task)](
     Lock a record before changing it, so that two requests at the same moment take turns.
     """
     query = select(model).where(model.id == record_id, model.user_id == user.id)
-    record = db.scalar(query.with_for_update() if lock else query)
+    record = db.scalar(query.with_for_update(of=model) if lock else query)
     if record is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"{model.__name__} not found")
     return record

@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException, Query, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
-from app.database import commit_or_refuse
+from app.database import save
 from app.dependencies import CurrentUser, DbSession
 from app.models import Subject, Tag, Task, User
 from app.ownership import get_owned
@@ -36,22 +36,20 @@ def list_tasks(
         select(Task)
         .where(Task.user_id == user.id)
         .order_by(Task.due_date.nulls_last(), Task.id)
-        # One query for all subjects and one for all tags, instead of two per task.
-        .options(selectinload(Task.subject), selectinload(Task.tags))
+        # One query for all tags, instead of one per task. Subjects are always loaded with their tasks.
+        .options(selectinload(Task.tags))
     )
     if task_status is not None:
         query = query.where(Task.status == task_status)
     return db.scalars(query).all()
 
 
-@router.post("", status_code=status.HTTP_201_CREATED, response_model=TaskResponse)
-def create_task(data: TaskCreate, user: CurrentUser, db: DbSession) -> Task:
+@router.post("", status_code=status.HTTP_201_CREATED)
+def create_task(data: TaskCreate, user: CurrentUser, db: DbSession) -> TaskResponse:
     get_owned(db, Subject, data.subject_id, user)
     tags = get_owned_tags(db, data.tag_ids, user)
     task = Task(user_id=user.id, tags=tags, **data.model_dump(exclude={"tag_ids"}))
-    db.add(task)
-    commit_or_refuse(db, JUST_DELETED)
-    return task
+    return save(db, task, TaskResponse, JUST_DELETED)
 
 
 @router.get("/{task_id}", response_model=TaskResponse)
@@ -59,8 +57,8 @@ def get_task(task_id: RecordId, user: CurrentUser, db: DbSession) -> Task:
     return get_owned(db, Task, task_id, user)
 
 
-@router.patch("/{task_id}", response_model=TaskResponse)
-def update_task(task_id: RecordId, data: TaskUpdate, user: CurrentUser, db: DbSession) -> Task:
+@router.patch("/{task_id}")
+def update_task(task_id: RecordId, data: TaskUpdate, user: CurrentUser, db: DbSession) -> TaskResponse:
     task = get_owned(db, Task, task_id, user, lock=True)
     changes = data.model_dump(exclude_unset=True)
     if "subject_id" in changes:
@@ -74,8 +72,7 @@ def update_task(task_id: RecordId, data: TaskUpdate, user: CurrentUser, db: DbSe
     if changes:
         # Set here because the model's onupdate misses an edit that changes only tags.
         task.updated_at = func.now()
-    commit_or_refuse(db, JUST_DELETED)
-    return task
+    return save(db, task, TaskResponse, JUST_DELETED)
 
 
 @router.delete("/{task_id}", status_code=status.HTTP_204_NO_CONTENT)

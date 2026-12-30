@@ -169,6 +169,19 @@ def test_subject_or_tag_deleted_at_the_same_moment(ana, db, connection, biology,
     assert ana.get("/api/tasks").json() == [task]
 
 
+@pytest.mark.parametrize("method", ["POST", "PATCH"])
+def test_task_deleted_right_after_saving(ana, db, connection, biology, task, method):
+    @event.listens_for(db, "after_commit", once=True)
+    def delete_task(*_):
+        connection.execute(delete(Task))
+
+    path = "/api/tasks" if method == "POST" else f"/api/tasks/{task['id']}"
+    response = ana.request(method, path, json={"title": "Saved", "subject_id": biology["id"]})
+
+    assert response.status_code == (201 if method == "POST" else 200)
+    assert (response.json()["title"], response.json()["subject"]) == ("Saved", biology)
+
+
 # Listing and getting
 
 
