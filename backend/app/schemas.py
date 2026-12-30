@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field, StringConstraints
@@ -161,3 +161,25 @@ class TaskResponse(BaseModel):
     tags: list[TagResponse]
     created_at: datetime
     updated_at: datetime
+
+
+def refuse_future_date(day: date) -> date:
+    # It may already be tomorrow where the student is.
+    if day > datetime.now(UTC).date() + timedelta(days=1):
+        raise PydanticCustomError("future_date", "Date cannot be in the future")
+    return day
+
+
+class StudySessionCreate(RequestBody):
+    studied_on: Annotated[date, AfterValidator(refuse_future_date)]
+    minutes: Annotated[int, Field(ge=1, le=24 * 60)]
+
+
+class StudySessionResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    task_id: int
+    studied_on: date
+    minutes: int
+    created_at: datetime
