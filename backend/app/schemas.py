@@ -4,6 +4,8 @@ from typing import Annotated, Literal
 from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field, StringConstraints
 from pydantic_core import PydanticCustomError
 
+from app.models import DEFAULT_TAG_COLOR
+
 # Each rule for a new password: code, message, and the check it must pass.
 PASSWORD_RULES = (
     ("length", "8 to 128 characters", lambda p: 8 <= len(p) <= 128),
@@ -99,4 +101,26 @@ class SubjectResponse(BaseModel):
     name: str
     professor: str | None
     exam_date: date | None
+    created_at: datetime
+
+
+Color = Annotated[str, Field(pattern=r"^#[0-9A-Fa-f]{6}$", examples=[DEFAULT_TAG_COLOR])]
+
+
+class TagCreate(RequestBody):
+    name: Name
+    color: Color = DEFAULT_TAG_COLOR
+
+
+class TagUpdate(RequestBody):
+    name: Name = None
+    color: Color = None
+
+
+class TagResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    color: str
     created_at: datetime
