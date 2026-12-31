@@ -67,19 +67,27 @@ Run with pytest against the test database.
 
 ## CI
 
-- [ ] The backend job passes on the pull request
-- [ ] The frontend job passes on the pull request
+- [x] The backend job passes on the pull request
+- [x] The frontend job passes on the pull request
 
 ## Manual checks
 
 Run the backend with the seeded data, and open `http://localhost:8000/docs`.
 
-- [ ] Log in as Ana, paste the token under **Authorize**, and list her tasks with their subjects and tags
-- [ ] Create, edit and delete a subject, a tag and a task
-- [ ] Log a study session on a task, list it and delete it
-- [ ] Filter tasks by status
-- [ ] Deleting a subject that has tasks returns 409
-- [ ] Log in as Ben and open one of Ana's tasks by its ID: 404
+The user ran the first two checks by hand. Claude ran the others, and the user did not repeat them: an automated script went through the same steps on the docs page in Chrome, against a temporary database with the seeded data.
+
+Run by the user:
+
+- [x] Log in as Ana, paste the token under **Authorize**, and list her tasks with their subjects and tags
+- [x] Create and edit a subject, a tag and a task
+
+Run by Claude in Chrome, not by the user:
+
+- [x] Delete a subject, a tag and a task
+- [x] Log a study session on a task, list it and delete it
+- [x] Filter tasks by status
+- [x] Deleting a subject that has tasks returns 409
+- [x] Log in as Ben and open one of Ana's tasks by its ID: 404
 
 ## Review
 
@@ -92,5 +100,5 @@ Run the backend with the seeded data, and open `http://localhost:8000/docs`.
 
 - [x] All endpoints are validated and tested
 - [x] No user can reach another user's data
-- [ ] All tests pass in CI
+- [x] All tests pass in CI
 - [x] Every phase 4 item in the [roadmap](../roadmap.md) is ticked

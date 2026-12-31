@@ -37,7 +37,7 @@ Ten phases, done in order. Each is split into small steps, and the app keeps wor
 
 **Done when:** a token stops working after logout, protected endpoints return 401 without a valid token, and logged-out visitors are sent to login.
 
-## Phase 4: Core backend
+## Phase 4: Core backend ✅
 
 - [x] Subject endpoints, including professor and exam date
 - [x] Task endpoints
