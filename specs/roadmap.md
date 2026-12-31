@@ -28,7 +28,7 @@ Ten phases, done in order. Each is split into small steps, and the app keeps wor
 
 **Done when:** an empty database can be migrated and seeded, and the tests pass.
 
-## Phase 3: Authentication
+## Phase 3: Authentication ✅
 
 - [x] Register and log in endpoints, with hashed passwords and password rules for new accounts
 - [x] Log out and `/api/auth/me` endpoints
@@ -37,14 +37,14 @@ Ten phases, done in order. Each is split into small steps, and the app keeps wor
 
 **Done when:** a token stops working after logout, protected endpoints return 401 without a valid token, and logged-out visitors are sent to login.
 
-## Phase 4: Core backend
+## Phase 4: Core backend ✅
 
-- [ ] Subject endpoints, including professor and exam date
-- [ ] Task endpoints
-- [ ] Tag endpoints, including color, and assigning tags to tasks
-- [ ] Study session endpoints
-- [ ] Filtering tasks by status
-- [ ] Ownership tests for every entity
+- [x] Subject endpoints, including professor and exam date
+- [x] Task endpoints
+- [x] Tag endpoints, including color, and assigning tags to tasks
+- [x] Study session endpoints
+- [x] Filtering tasks by status
+- [x] Ownership tests for every entity
 
 **Done when:** all endpoints are validated and tested, and no user can reach another user's data.
 

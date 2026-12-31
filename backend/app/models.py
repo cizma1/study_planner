@@ -93,8 +93,11 @@ class Task(Base):
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
 
     user: Mapped[User] = relationship(back_populates="tasks")
-    subject: Mapped[Subject] = relationship(back_populates="tasks")
-    tags: Mapped[list[Tag]] = relationship(secondary=task_tags, back_populates="tasks", passive_deletes=True)
+    # Loaded in the same query as the task, which can then never appear without its subject.
+    subject: Mapped[Subject] = relationship(back_populates="tasks", lazy="joined", innerjoin=True)
+    tags: Mapped[list[Tag]] = relationship(
+        secondary=task_tags, back_populates="tasks", order_by="Tag.name", passive_deletes=True
+    )
     study_sessions: Mapped[list[StudySession]] = relationship(
         back_populates="task", cascade="all, delete-orphan", passive_deletes=True
     )

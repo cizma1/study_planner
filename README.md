@@ -2,7 +2,7 @@
 
 A web app for tracking study tasks and asking questions about your own study notes.
 
-Built with FastAPI, React and PostgreSQL. So far you can register, log in and log out. Subjects, tasks and tags have database tables but no pages yet.
+Built with FastAPI, React and PostgreSQL. So far the pages let you register, log in and log out. Subjects, tasks, tags and study sessions work through the API, and get their pages next.
 
 ## What you need
 
@@ -85,6 +85,15 @@ npm run dev
 - System status, no login needed: http://localhost:5173/status
 - API documentation: http://localhost:8000/docs
 - Health check: http://localhost:8000/api/health
+
+### Try the API
+
+1. Open http://localhost:8000/docs.
+2. Under `POST /api/auth/login`, choose **Try it out**, enter a demo user's email and password, and choose **Execute**.
+3. Copy the `access_token` from the response, without the quotes.
+4. Choose **Authorize** at the top of the page, paste the token, and choose **Authorize** again.
+
+Every endpoint on the page now works as that user. To switch users, choose **Authorize**, then **Logout**, and paste the other user's token. Reloading the page also forgets the token.
 
 ## Test
 

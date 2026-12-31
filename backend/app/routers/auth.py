@@ -1,12 +1,8 @@
-from typing import Annotated
-
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select, update
-from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
 
-from app.database import get_db
-from app.dependencies import CurrentUser
+from app.database import commit_or_refuse
+from app.dependencies import CurrentUser, DbSession
 from app.models import User
 from app.schemas import LoginRequest, RegisterRequest, TokenResponse, UserResponse
 from app.security import create_token, hash_password, verify_password
@@ -18,22 +14,15 @@ UNKNOWN_USER_HASH = hash_password("no account has this password")
 
 
 @router.post("/register", status_code=status.HTTP_201_CREATED, response_model=UserResponse)
-def register(data: RegisterRequest, db: Annotated[Session, Depends(get_db)]) -> User:
+def register(data: RegisterRequest, db: DbSession) -> User:
     user = User(email=data.email, password_hash=hash_password(data.password))
     db.add(user)
-    try:
-        db.commit()
-    except IntegrityError as error:
-        # The database decides, so two requests at the same moment cannot both succeed.
-        db.rollback()
-        if error.orig.diag.constraint_name != "uq_users_email":
-            raise
-        raise HTTPException(status.HTTP_409_CONFLICT, "This email is already registered") from None
+    commit_or_refuse(db, {"uq_users_email": (status.HTTP_409_CONFLICT, "This email is already registered")})
     return user
 
 
 @router.post("/login")
-def login(data: LoginRequest, db: Annotated[Session, Depends(get_db)]) -> TokenResponse:
+def login(data: LoginRequest, db: DbSession) -> TokenResponse:
     user = db.scalar(select(User).where(User.email == data.email))
     password_matches = verify_password(data.password, user.password_hash if user else UNKNOWN_USER_HASH)
     if user is None or not password_matches:
@@ -46,7 +35,7 @@ def login(data: LoginRequest, db: Annotated[Session, Depends(get_db)]) -> TokenR
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
-def logout(user: CurrentUser, db: Annotated[Session, Depends(get_db)]) -> None:
+def logout(user: CurrentUser, db: DbSession) -> None:
     """End all of the user's sessions, on every device."""
     # The database does the counting, so logouts at the same moment cannot undo each other.
     db.execute(update(User).where(User.id == user.id).values(token_version=User.token_version + 1))
